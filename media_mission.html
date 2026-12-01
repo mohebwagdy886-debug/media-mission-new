@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Media Mission</title>
+<style>
+:root{--bg:#eef0ff;--ink:#1d1b4b;--card:#fff;--head:#2b1f7a;--accent:#f5b800;--line:#d9dcf5;--soft:#f4f3ff;--good:#15803d;--goodbg:#e7f6ec;--bad:#b91c1c;--badbg:#fdeaea;--mid:#8a5a00;--midbg:#fff3d1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12112b;--ink:#ecebff;--card:#1e1c45;--head:#3b2d9a;--line:#37348a;--soft:#262357;--goodbg:#12301f;--badbg:#3a1618;--midbg:#3b3312;--good:#6ee7a0;--bad:#fca5a5;--mid:#f5d77a}}
+:root[data-theme="dark"]{--bg:#12112b;--ink:#ecebff;--card:#1e1c45;--head:#3b2d9a;--line:#37348a;--soft:#262357;--goodbg:#12301f;--badbg:#3a1618;--midbg:#3b3312;--good:#6ee7a0;--bad:#fca5a5;--mid:#f5d77a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.4;font-size:17px}
+main{max-width:600px;margin:0 auto;padding:16px}
+.top{background:var(--head);color:#fff;border-radius:18px;padding:14px 16px;display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+h1,h2{margin:0 0 8px}
+p{margin:0 0 10px}
+.tag{display:inline-block;background:var(--head);color:#fff;border-radius:20px;padding:3px 12px;font-size:14px;margin-bottom:10px}
+.chip{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-size:14px;margin:0 6px 6px 0}
+.btn,.opt,.item{font:inherit;color:var(--ink);cursor:pointer}
+.btn{font-weight:700;background:var(--accent);color:#2b1f7a;border:0;border-radius:14px;padding:14px 22px;margin-top:12px;width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.alt{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 8px 8px 0}
+.opt.on{border-color:var(--head);background:var(--soft);box-shadow:inset 0 0 0 2px var(--head)}
+.opt:disabled{opacity:.4;text-decoration:line-through}
+.opt:focus-visible,.btn:focus-visible,.item:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+ol.clues{margin:0 0 12px;padding-left:22px}
+ol.clues li{padding:6px 0}
+.msg{padding:12px;border-radius:14px;margin:10px 0;font-size:16px}
+.ok{background:var(--goodbg);color:var(--good)}
+.no{background:var(--badbg);color:var(--bad)}
+.mid{background:var(--midbg);color:var(--mid)}
+.item{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.item.on{border-color:var(--head);background:var(--soft);box-shadow:inset 0 0 0 2px var(--head)}
+.buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.bk{border-radius:14px;border:2px dashed var(--line);padding:10px;min-height:120px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;background:var(--card)}
+.bk b{display:block;margin-bottom:6px}
+.bk.s b{color:var(--good)}.bk.l b{color:var(--bad)}.bk.o b{color:var(--mid)}
+.bk small{display:block;padding:3px 0;font-size:14px}
+.big{font-size:54px;font-weight:800;color:var(--head);margin:4px 0}
+@media (prefers-color-scheme:dark){.big{color:var(--accent)}}
+.muted{opacity:.8;font-size:15px}
+.stars{font-size:34px;letter-spacing:4px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span id="lv">Media Mission</span><span id="sc"></span></div>
+<div class="card" id="box"></div>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function put(h){$("box").innerHTML=h;window.scrollTo(0,0)}
+function hud(l){if(l)$("lv").textContent=l;$("sc").textContent=G.score+" pts"}
+var G={score:0},best=0;
+try{best=parseInt(localStorage.getItem("missionBestHard"))||0}catch(e){}
+
+var M=["TV","Radio","Newspaper","Website","Social media","Email / direct message"];
+var DET=[
+{a:"TV",c:["Families may plan their evening around the time a favorite program comes on one of my channels, so they can sit down and watch it.","My viewers press numbers on a remote control to jump from one broadcast channel to another.","A rooftop dish can pick up my live moving pictures and sound, even in a home with no Internet.","During my commercial break, a whole family on the sofa can see and hear the same ad.","Switch on your set, choose my news channel, and an anchor in my studio appears on the screen, speaking live."]},
+{a:"Radio",c:["A driver can follow my live broadcast while keeping both eyes on the road.","To find one of my stations, you might tune to an FM or AM frequency.","My sports commentator must describe the action, because my audience gets no pictures at all.","During a power cut, a small battery-powered receiver can catch my spoken news over the air, with no screen or Internet.","My listeners may know a presenter's voice for years without ever seeing that person's face."]},
+{a:"Newspaper",c:["If I print a mistake, I can't change the copies already sold, so I may run a correction in a later issue.","A street seller can hand you a folded copy of me with the latest headlines on the front.","You can use scissors to cut out one of my articles and keep it as a clipping.","Rustle my large paper sheets and you may find news reports, a crossword and small classified adverts.","I am usually published daily or weekly, with ink-printed headlines, columns and still photos that you can read offline."]},
+{a:"Website",c:["A school can build me with sections such as “Home”, “About Us” and “Admissions”, all under its own web address.","Type my address into a browser, and my home page can welcome you as a visitor.","You might find me through a search engine, then use my navigation menu to explore my other pages.","My owner can change the opening hours on my “Visit Us” page, and anyone who reloads it sees the new hours.","A museum's pages about tickets, exhibits and directions can be linked together under my single address."]},
+{a:"Social media",c:["With a repost button, a user can put another person's post in front of a new group of followers.","Create a profile on me, follow people, and your feed can fill with their posts.","A short clip can go viral on me as crowds of users publicly like, comment on and share it.","Tap a hashtag on me to discover public posts about one topic from many different accounts.","On me, you can accept a new follow request and then share your posts with that follower."]},
+{a:"Email / direct message",c:["Before sending me, you choose the exact person or people who should receive my private note.","I arrive in a recipient's inbox instead of being published on a public feed or open web page.","A shop can send me privately to just one customer about an order, and only that customer is meant to read me and reply.","You may give me a subject line and attach a file before sending me to your teacher's address.","If a friend sends me to your private inbox and nobody else's, only you are meant to read me, and you can reply straight back."]}
+];
+var SORT=[
+{s:"A teacher can fix a typo in the text at any time.",a:"S",t:"Information can be updated anytime"},
+{s:"Someone in another country can open the same page.",a:"S",t:"Global access"},
+{s:"Visitors can send feedback through the page.",a:"S",t:"Two-way interaction"},
+{s:"A phone with a browser is all you need.",a:"S",t:"A browser is enough"},
+{s:"One page can combine writing, pictures and clips.",a:"S",t:"Diverse information"},
+{s:"A power cut or no data plan makes it unreachable.",a:"L",t:"Requires an Internet connection"},
+{s:"The same page may look and load differently on two phones.",a:"L",t:"Display and loading speed may differ"},
+{s:"Visitors only see it if they go looking for it.",a:"L",t:"Users must seek it"},
+{s:"Its quality depends on how fast the Internet is.",a:"L",t:"Affected by Internet speed"},
+{s:"It stays in a printed form.",a:"O",t:"Newspaper"},
+{s:"It is one-way and appeals to sight and hearing.",a:"O",t:"TV"},
+{s:"It uses audio only and can be received almost anywhere.",a:"O",t:"Radio"}
+];
+var TR={"TV":"TV reaches many people at the same time, but it is one-way.","Radio":"Radio uses audio only, and it can be received almost anywhere.","Newspaper":"A newspaper is printed and can be read without the Internet.","Website":"A website holds diverse information and can be updated anytime, but it needs the Internet.","Social media":"Social media is highly effective for quick sharing, but it needs the Internet.","Email / direct message":"Email and direct messages go directly to specific people."};
+var SCN=[
+{x:"A school club must tell all students about a sports day tomorrow. Every student has a phone.",p:"Inform many people quickly",au:"Students",r:[-1,-1,-1,1,2,2],w:"Phones make social media and direct messages fast. TV and radio are not made for one school, and a newspaper is too slow."},
+{x:"A hospital wants to give long, detailed instructions for a check-up. The rules change often.",p:"Provide detailed information",au:"Patients",r:[-1,-1,-1,2,1,1],w:"A website holds a lot of information and can be updated anytime. A printed newspaper cannot change after printing."},
+{x:"A new snack brand wants people all over the country to see and hear its ad at the same time.",p:"Inform many people at once",au:"Everyone",r:[2,1,1,-1,2,-1],w:"TV and social media ads reach many people together. Radio has audio only, and a newspaper has no video."},
+{x:"A shop wants to send a discount coupon only to its 200 regular customers.",p:"Deliver information to specific people",au:"200 customers",r:[-1,-1,-1,0,1,2],w:"Email and direct messages go straight to chosen people. TV and radio would reach many people who are not customers."},
+{x:"A village far from the city has no Internet. The mayor must announce a new rule.",p:"Inform people without Internet",au:"Villagers",r:[2,2,2,-1,-1,-1],w:"Websites and social media need the Internet. Radio is received almost anywhere, and newspapers are read without the Internet."},
+{x:"A flood is coming. A town must warn people right now. Many people are outside, in cars or on farms, and many have no smartphones.",p:"Inform many people quickly",au:"Everyone in town",r:[1,2,-1,-1,0,-1],w:"Radio can be received almost anywhere, even without the Internet. A newspaper is too slow, and websites need the Internet."},
+{x:"A university wants students to ask questions and leave comments about a new course. The information must be easy to update.",p:"Two-way interaction",au:"Students",r:[-1,-1,-1,2,2,1],w:"Websites and social media allow two-way interaction. TV, radio and newspapers are one-way."},
+{x:"A museum wants to show a short video and photos of a new exhibit to young people who share things all day.",p:"Spread by word of mouth",au:"Young people",r:[1,-1,-1,1,2,0],w:"Social media carries video + images and is effective for quick sharing. Radio has audio only, and a newspaper has no video."}
+];
+
+function intro(){
+G={score:0,max:0};hud("Media Mission · Hard");
+put('<h1>Media Mission: Hard mode</h1><p>Harder clues, tricky sentences and real problems with no perfect answer. You must <b>pass each level</b> to continue.</p><p><b>Level 1 · Detective:</b> 5 mysteries. The first clue is often the trickiest. Wrong guesses cost points.</p><p><b>Level 2 · Sorting:</b> strength, limitation, or not about websites at all? Mistakes cost points.</p><p><b>Level 3 · Campaign:</b> choose exactly 2 media. Bad choices take points away.</p><p class="muted">Best score: '+best+'</p><button class="btn" id="go">Start</button>');
+$("go").onclick=det}
+
+function lvl(name,max,frac,again,next){
+var got=G.score-G.base,need=Math.ceil(max*frac),ok=got>=need;
+put('<h2>'+name+(ok?' complete!':' not passed')+'</h2><div class="big">'+got+'</div><p>out of '+max+' points. You needed '+need+' to pass.</p><div class="msg '+(ok?'ok':'no')+'">'+(ok?'Well done. The next level is harder.':'Not enough points yet. Try again with new questions.')+'</div><button class="btn" id="n">'+(ok?'Continue':'Try this level again')+'</button>');
+$("n").onclick=function(){if(ok)next();else{G.score=G.base;hud();again()}}}
+
+/* LEVEL 1 */
+function det(){G.base=G.score;G.d=sh(DET).slice(0,5);G.di=0;hud("Level 1 · Detective");dr()}
+function dr(){G.c=1;G.nw=0;G.wr={};G.msg="";dd()}
+function pts(){return Math.max(0,(6-G.c)*4-2*G.nw)}
+function dd(){
+var r=G.d[G.di],h='<span class="tag">Mystery '+(G.di+1)+'/5</span><p><b>Who am I?</b></p><ol class="clues">';
+for(var i=0;i<G.c;i++)h+='<li>'+r.c[i]+'</li>';
+h+='</ol>';
+if(G.msg)h+='<div class="msg no">'+G.msg+'</div>';
+M.forEach(function(m){h+='<button class="opt" data-m="'+m+'"'+(G.wr[m]?' disabled':'')+'>'+m+'</button>'});
+h+='<p class="muted">Points now: '+pts()+'. A wrong guess shows a new clue and costs 2 more points.</p>';
+if(G.c<5)h+='<button class="btn alt" id="nx">Show next clue</button>';
+put(h);
+document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){dg(b.getAttribute("data-m"))}});
+if($("nx"))$("nx").onclick=function(){G.c++;G.msg="";dd()}}
+function dg(m){
+var r=G.d[G.di];
+if(m===r.a){var p=pts();G.score+=p;hud();
+put('<span class="tag">Mystery '+(G.di+1)+'/5</span><div class="msg ok"><b>It is '+r.a+'!</b> +'+p+' points</div><p>'+TR[r.a]+'</p><button class="btn" id="n">'+(G.di<4?'Next mystery':'See level result')+'</button>');
+$("n").onclick=function(){G.di++;G.di<5?dr():lvl("Level 1",100,.5,det,sortStart)}}
+else{G.wr[m]=1;G.nw++;G.msg="It is not "+m+". "+(G.c<5?"Here is another clue.":"Read the clues again.");if(G.c<5)G.c++;dd()}}
+
+/* LEVEL 2 */
+function sortStart(){G.base=G.score;G.it=sh(SORT);G.pl={};G.tr={};G.sel=null;G.msg="";G.mk="";hud("Level 2 · Sorting");sd()}
+function sd(){
+var h='<h2>Where does it belong?</h2><p>Tap a card, then tap a box. Some cards are <b>not about websites</b>.</p>';
+G.it.forEach(function(it,i){if(!G.pl[i])h+='<button class="item'+(G.sel===i?' on':'')+'" data-i="'+i+'">'+it.s+'</button>'});
+if(G.msg)h+='<div class="msg '+G.mk+'">'+G.msg+'</div>';
+var B=[["S","s","Website strengths"],["L","l","Website limitations"],["O","o","Not about websites"]];
+h+='<div class="buckets">';
+B.forEach(function(b){h+='<button class="bk '+b[1]+'" data-b="'+b[0]+'"><b>'+b[2]+'</b>';G.it.forEach(function(it,i){if(G.pl[i]&&it.a===b[0])h+='<small>'+it.t+'</small>'});h+='</button>'});
+h+='</div>';
+if(Object.keys(G.pl).length===G.it.length)h+='<button class="btn" id="n">See level result</button>';
+put(h);
+document.querySelectorAll(".item").forEach(function(b){b.onclick=function(){G.sel=parseInt(b.getAttribute("data-i"));G.msg="";sd()}});
+document.querySelectorAll(".bk").forEach(function(b){b.onclick=function(){sb(b.getAttribute("data-b"))}});
+if($("n"))$("n").onclick=function(){lvl("Level 2",120,.6,sortStart,campStart)}}
+function sb(b){
+if(G.sel===null){G.msg="Tap a card first.";G.mk="mid";sd();return}
+var i=G.sel,it=G.it[i];
+if(it.a===b){var p=G.tr[i]?4:10;G.score+=p;hud();G.pl[i]=1;G.sel=null;G.msg="Yes! This is “"+it.t+"”. +"+p+" points";G.mk="ok"}
+else{G.tr[i]=1;G.score-=2;hud();G.msg="Not in that box. −2 points. Read the sentence again.";G.mk="no"}
+sd()}
+
+/* LEVEL 3 */
+function campStart(){G.base=G.score;G.s=sh(SCN).slice(0,5);G.si=0;G.cm=0;
+G.s.forEach(function(s){var r=s.r.slice().sort(function(a,b){return b-a});G.cm+=(r[0]+r[1])*5});
+G.max=100+120+G.cm;hud("Level 3 · Campaign");cr()}
+function cr(){G.pk=[];cd()}
+function cd(){
+var s=G.s[G.si],h='<span class="tag">Campaign '+(G.si+1)+'/5</span><p>'+s.x+'</p><span class="chip">Purpose: '+s.p+'</span><span class="chip">Audience: '+s.au+'</span><p style="margin-top:8px"><b>Choose exactly 2 media.</b> Bad choices take points away.</p>';
+M.forEach(function(m,i){var on=G.pk.indexOf(i)>-1;h+='<button class="opt'+(on?' on':'')+'" data-i="'+i+'" aria-pressed="'+on+'">'+m+'</button>'});
+h+='<button class="btn" id="sub"'+(G.pk.length===2?'':' disabled')+'>Submit plan</button>';
+put(h);
+document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){var i=parseInt(b.getAttribute("data-i")),k=G.pk.indexOf(i);if(k>-1)G.pk.splice(k,1);else{if(G.pk.length>=2)G.pk.shift();G.pk.push(i)}cd()}});
+$("sub").onclick=cf}
+function cf(){
+var s=G.s[G.si],sum=0,h='<span class="tag">Campaign '+(G.si+1)+'/5</span><p><b>Your plan</b></p>';
+G.pk.forEach(function(i){var v=s.r[i];sum+=v;var lb=v===2?["Best choice","ok"]:v===1?["Acceptable","mid"]:v===0?["Weak choice","mid"]:["Poor fit","no"];
+h+='<div class="msg '+lb[1]+'"><b>'+M[i]+': '+lb[0]+' ('+(v*5>0?'+':'')+v*5+')</b><br>'+TR[M[i]]+'</div>'});
+var p=sum*5;G.score+=p;hud();
+var bs=[];s.r.forEach(function(v,i){if(v===2)bs.push(M[i])});
+h+='<p><b>'+(p>0?'+':'')+p+' points.</b> Best choices: '+bs.join(", ")+'.</p><p class="muted">'+s.w+'</p><button class="btn" id="n">'+(G.si<4?'Next campaign':'See level result')+'</button>';
+put(h);$("n").onclick=function(){G.si++;G.si<5?cr():lvl("Level 3",G.cm,.5,campStart,fin)}}
+
+function fin(){
+var nb=G.score>best;if(nb){best=G.score;try{localStorage.setItem("missionBestHard",best)}catch(e){}}
+var pc=G.score/G.max,st=pc>=.8?3:pc>=.6?2:1,msg=st===3?"Media master!":st===2?"Great thinking!":"You passed all levels!";
+hud("Finished");
+put('<h2>'+msg+'</h2><div class="stars">'+"\u2605".repeat(st)+"\u2606".repeat(3-st)+'</div><div class="big">'+G.score+'</div><p>out of '+G.max+' points'+(nb?' · New best score!':'')+'</p><p class="muted">Best score: '+best+'</p><button class="btn" id="again">Play again</button>');
+$("again").onclick=intro}
+intro();
+</script>
+</body>
+</html>
